@@ -1,6 +1,8 @@
 package com.surrogate.springfy;
 
 
+import com.surrogate.springfy.services.bussines.DownloadService;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,10 +15,13 @@ import java.util.concurrent.RecursiveTask;
 import static com.surrogate.springfy.services.bussines.DownloadService.rutaMp3;
 import static com.surrogate.springfy.services.bussines.DownloadService.rutaWav;
 import static com.surrogate.springfy.websocket.StreamWebSocketHandler.getFile;
+@RequiredArgsConstructor
 class SpringfyApplicationTests {
-
+    private static DownloadService downloadService;
    private static final Logger log = LoggerFactory.getLogger(SpringfyApplicationTests.class);
+
     public static void main(String[] args) {
+
 
 
     }

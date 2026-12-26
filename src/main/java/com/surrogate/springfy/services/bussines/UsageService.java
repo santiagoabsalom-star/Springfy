@@ -77,8 +77,10 @@ public class UsageService {
             usage.setUsuario(usuarioRepository.findUsuarioByNombre(nombre));
             int conteo =  (int) ((System.currentTimeMillis() - primer_plano.get(nombre)) / 1000);
             usage.setTiempo(conteo == 0 ? 1 : conteo);
+
             usageRepository.save(usage);
             primer_plano.remove(nombre);
+
             return new Response(success,200,"Primer plano terminado");
         }
         return new Response(error,404,"No encontrado en map");

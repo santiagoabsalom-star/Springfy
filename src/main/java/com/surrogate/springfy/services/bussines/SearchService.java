@@ -8,7 +8,6 @@ import com.surrogate.springfy.repositories.bussines.AudioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.support.ResourceRegion;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -39,8 +38,9 @@ public class SearchService {
                 .uri(newUrl)
                 .retrieve()
                 .bodyToMono(YouTubeSearchResponse.class)
-                .onErrorResume(e -> Mono.empty())
+                .onErrorResume(e -> {log.info("Error {}",e.getMessage()); return Mono.empty();})
                 .block();
+
 
         if (ytSearchResponse == null) {
             return null;

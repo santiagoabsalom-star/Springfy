@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Setter
@@ -24,4 +26,6 @@ public class Audio {
     private String audioId;
     @Column(name="duration")
     private Integer duration;
+    @Column(name="fecha_descargado")
+    private LocalDateTime fechaDescargado;
 }

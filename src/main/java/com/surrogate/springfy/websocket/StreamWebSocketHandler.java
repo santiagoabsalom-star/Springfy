@@ -47,8 +47,7 @@ public class StreamWebSocketHandler implements WebSocketHandler {
     public void afterConnectionEstablished(@NotNull WebSocketSession session) throws IOException {
 
         String usuario = (String) session.getAttributes().get("Usuario");
-        pair.remove(usuario);
-        sessions.remove(usuario);
+
         log.info("Usuario en sesion es: {} ",  usuario);
         if(Objects.nonNull(usuario)) {
 
@@ -727,16 +726,26 @@ try (RandomAccessFile raf = new RandomAccessFile(song, "r")) {
 
     @Nullable
     public static File getFile(File carpeta, String videoId, Logger log) {
+        for (final File audio : Objects.requireNonNull(carpeta.listFiles((dir, name) -> isAudio(name)))) {
 
-        for (final File audio : Objects.requireNonNull(carpeta.listFiles())) {
             String name = audio.getName();
-            if ((name.endsWith(".mp3") || name.endsWith(".webm") || name.endsWith(".m4a")|| name.endsWith(".wav")) && name.contains(videoId)) {
+            if (name.contains(videoId)) {
+                log.info("El nombre del archivo esperado: {}", name);
                 return audio;
             }
         }
 
         log.info("No se puede obtener el archivo de audio");
         return null;
+    }
+    private static final String[] extensiones={".mp3",".m4a",".wav",".webm"};
+    private static boolean isAudio(String name) {
+        for (String ext : extensiones) {
+            if (name.endsWith(ext)) {
+                return true;
+            }
+        }
+        return false;
     }
 //    public  double getDurationSeconds() {
 //        long byteRate = (long) sampleRate * channels * bitsPerSample / 8;

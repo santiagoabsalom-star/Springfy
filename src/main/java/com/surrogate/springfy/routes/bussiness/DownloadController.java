@@ -32,9 +32,10 @@ public class DownloadController {
     @PostMapping(value = "/downloadOnApp", produces = "audio/mpeg", consumes = "application/json")
     public ResponseEntity<Resource> downloadOnApp(@RequestBody DownloadRequest request)  {
         String videoId = request.videoId();
+        boolean isDownloadedOnCloud = request.isDownloadedOnCloud();
         log.info("Intentando descargar el audio con id: {}", videoId);
-
-        Resource resource = downloadService.downloadOnApp(videoId);
+        log.info("Esta en el cloud ? {}", isDownloadedOnCloud);
+        Resource resource = downloadService.downloadOnApp(videoId, isDownloadedOnCloud);
         if (resource != null && resource.exists()) {
             return new ResponseEntity<>(resource, HttpStatus.OK);
         }

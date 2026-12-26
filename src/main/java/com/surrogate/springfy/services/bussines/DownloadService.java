@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,13 +26,22 @@ import static com.surrogate.springfy.websocket.StreamWebSocketHandler.getFile;
 
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class DownloadService {
     private final AudioRepository audioRepository;
     private final TaskScheduler taskScheduler;
     static final String yturl = "https://www.youtube.com/watch?v=";
     public static final String rutaMp3 = "/home/santi/springfyCloud/mp3/";
     public static final String rutaWav = "/home/santi/springfyCloud/wav/";
+    public static final String rutaTemp= "/home/santi/springfyCloud/temp/";
+    private final String success;
+    private final String error;
+    public DownloadService(AudioRepository audioRepository, TaskScheduler taskScheduler,String success,String error) {
+        this.audioRepository = audioRepository;
+        this.taskScheduler = taskScheduler;
+        this.success = success;
+        this.error = error;
+
+    }
     ProcessBuilder processBuilder = new ProcessBuilder();
     public Response downloadOnCloud(String videoId) {
         if (audioRepository.existsAudioByAudioId(videoId)) {
@@ -119,13 +129,16 @@ public class DownloadService {
     }
 }
 
-
-    public Resource downloadOnApp(String videoId) {
+private final int secondsAfterDownload=5; 
+    public Resource downloadOnApp(String videoId,boolean isDownloadedOnCloud) {
         long startTime = System.currentTimeMillis();
         log.info("Intentando descargar el audio con id: {}", videoId);
-        Audio audio= audioRepository.findByAudioMp3Id(videoId);
+        if(!isDownloadedOnCloud){
+            return sampleOnApp(videoId);
+        }
+        String path= audioRepository.PathByAudioMp3Id(videoId);
 
-        String path =audio.getPath();
+        
         if (path == null) {
 
             log.error("No se puede obtener el archivo de audio");
@@ -135,12 +148,13 @@ public class DownloadService {
             FileSystemResource file = new FileSystemResource(pathfile);
             long stopTime = System.currentTimeMillis();
             log.info("Tiempo en buscar el archivo de audio fue {} ms", (stopTime - startTime));
+
             return file;
         }
 
     }
 public Resource sampleOnApp(String videoId) {
-    File dir= new File(rutaMp3);
+    File dir= new File(rutaTemp);
     try{
             String url = yturl + videoId;
         processBuilder.command(
@@ -148,26 +162,28 @@ public Resource sampleOnApp(String videoId) {
                 "-f", "bestaudio",
                 "--no-post-overwrites",
                 "--force-ipv4",
-                "-P", rutaMp3,
+                "-P", rutaTemp,
                 url
         );
+
+        log.info("Intentando descargar el audio desde sampleOnApp con id: {}", url);
             processBuilder.start().onExit().join();
+        log.info("El archivo con id ha sido descargado con exito {}", videoId);
 
             return new FileSystemResource(buscarAudioMp3(dir, videoId));
 
         } catch (Exception e) {
             throw new RuntimeException(e);
         }finally {
-
-        taskScheduler.schedule(()->CronFileDelete(videoId), Instant.now().plusSeconds(5) );
+        taskScheduler.schedule(()->CronFileDelete(videoId), Instant.now().plusSeconds(secondsAfterDownload) );
         }
 
 }
 private void CronFileDelete(String videoId) {
-        log.info("CronFileDelete despues de 5 segundos  [{}]", videoId);
+        log.info("CronFileDelete despues de {} segundos  [{}]",secondsAfterDownload, videoId);
         try {
 
-            File file = buscarAudioMp3(new File(rutaMp3), videoId);
+            File file = buscarAudioTemp(new File(rutaTemp), videoId);
             if (!file.delete()) {
                 log.error("Error al eliminar el archivo de audio");
             }
@@ -186,6 +202,7 @@ private void CronFileDelete(String videoId) {
 
             audio.setPath(rutaAudio);
             audio.setNombreaudio(nombre);
+            audio.setFechaDescargado(LocalDateTime.now());
             audio.setAudioId(videoId);
             audio.setTipo("mp3");
             audioRepository.save(audio);
@@ -212,7 +229,20 @@ private void CronFileDelete(String videoId) {
             audioRepository.save(audio);
         }
     }
+
+    //Para implementar despues
+    public Response eliminarOnCloud(String videoId){
+        if(buscarAudioMp3(new File(rutaMp3), videoId).delete() && buscarAudioWav(new File(rutaWav), videoId).delete()){
+            audioRepository.delete(audioRepository.findByAudioMp3Id(videoId));
+            return new Response(success, 200, "Mp3 eliminado");
+        }
+        return new Response(error,500, "No se ha podido eliminar el archivo de audio");
+
+    }
     private File buscarAudioWav(final File carpeta, String videoId)  {
+        return getFile(carpeta,videoId,log);
+    }
+    private File buscarAudioTemp(final File carpeta, String videoId)  {
         return getFile(carpeta,videoId,log);
     }
     private File buscarAudioMp3(final File carpeta, String videoId) {

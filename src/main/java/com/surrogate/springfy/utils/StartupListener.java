@@ -1,16 +1,15 @@
 package com.surrogate.springfy.utils;
 
-import com.surrogate.springfy.models.DTO.AudioDTO;
-import com.surrogate.springfy.models.bussines.Audio;
-import com.surrogate.springfy.repositories.bussines.AudioRepository;
 import com.surrogate.springfy.services.auth.AuthService;
-import com.surrogate.springfy.services.bussines.DownloadService;
-import com.surrogate.springfy.services.bussines.SearchService;
+import com.surrogate.springfy.services.auth.JWT.JWTService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+
+import java.time.ZoneId;
 
 @Slf4j
 @Component
@@ -18,15 +17,56 @@ import org.springframework.stereotype.Component;
 public class StartupListener {
 
     private final AuthService authService;
-//    private final DownloadService downloadService;
+
+    //    private final DownloadService downloadService;
 //    private final SearchService searchService;
-//    private final AudioRepository audioRepository;
+ /*  private final AudioRepository audioRepository;
+*/
+    ZoneId uruguayZone = ZoneId.of("America/Montevideo");
+    @EventListener(JWTService.class)
+    void onJWTStartup(){
+
+    }
 
     @EventListener(ApplicationReadyEvent.class)
-    void onAppReady() {
-//        HashMap<String, Integer> duration = new HashMap<>();
+    void onAppReady() throws Exception {
+
 
         authService.createSystemAdminIfNotExists();
+
+
+
+//
+//        List<Audio> audios = audioRepository.findAll();
+//        File carpeta= new File(rutaMp3);
+//        for (Audio audio : audios) {
+//
+//            String songId= audio.getAudioId();
+//
+//            File song= getFile(carpeta, songId,log );
+//            if(song!=null) {
+//                FileTime fileTime = Files.getLastModifiedTime(song.toPath());
+//                LocalDateTime localDateTime= LocalDateTime.ofInstant(fileTime.toInstant(),uruguayZone );
+//                log.info("Poniendo en song: {} el tiempo: {}",audio.getNombreaudio(),localDateTime);
+//                audio.setFechaDescargado(localDateTime);
+//
+//                audioRepository.save(audio);
+//            }
+//        }
+
+
+
+
+
+
+
+
+
+
+
+//        HashMap<String, Integer> duration = new HashMap<>();
+
+
 //        File carpetaWavs = new File(rutaWav);
 //        File carpetaMp3 = new File(rutaMp3);
 //        Pattern pattern = Pattern.compile("\\[([a-zA-Z0-9_-]{11})]");
@@ -72,6 +112,18 @@ public class StartupListener {
 //            }
 //        }
     }
+/*
+    void CambiarPath(){
+        List<Audio> audioList= audioRepository.findAll();
+        File file= new File(rutaMp3);
+        if(file.isDirectory()){
+            for (Audio audio : audioList) {
+
+            }
+        }
+
+    }
+*/
 
 }
 

@@ -26,7 +26,7 @@ public class InterceptorJWT implements HandshakeInterceptor {
         assert usuario != null;
 
         attributes.put("Usuario", usuario);
-
+        
 
         return true;
 
